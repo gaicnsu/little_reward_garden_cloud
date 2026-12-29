@@ -23,6 +23,9 @@
 <section id="adminPanel" class="card hidden" style="background:#f8f5ed"><h2>🔑 管理者小角落</h2><p class="muted">只有管理者可以發放點數及新增獎勵。</p>
 <label>發放原因／備註</label><input id="reason" placeholder="例如：今天一起完成約定">
 <div class="formgrid"><div><label>發放點數</label><input id="amount" type="number" min="1" max="999" value="1"></div><div style="display:flex;align-items:end"><button id="addPoints" class="btn" style="width:100%">＋ 發放點數</button></div></div>
+<hr style="border:0;border-top:1px dashed #e6d9c9;margin:18px 0"><h3>撤銷點數</h3>
+<label>撤銷原因／備註</label><input id="revokeReason" placeholder="例如：誤發點數，調整回正確數量">
+<div class="formgrid"><div><label>撤銷點數</label><input id="revokeAmount" type="number" min="1" max="999" value="1"></div><div style="display:flex;align-items:end"><button id="revokePoints" class="btn alt" style="width:100%">－ 撤銷點數</button></div></div>
 <hr style="border:0;border-top:1px dashed #e6d9c9;margin:18px 0"><h3>新增獎勵</h3>
 <div class="formgrid"><div><label>獎勵名稱</label><input id="rname" maxlength="35" placeholder="例如：一起吃甜點"></div><div><label>圖示</label><input id="remoji" maxlength="4" value="🍰"></div></div>
 <label>描述（選填）</label><input id="rdesc" maxlength="80" placeholder="寫下一點小小期待"><button class="btn alt" id="addReward" style="margin-top:12px">＋ 新增獎勵</button>
@@ -67,6 +70,7 @@ onAuthStateChanged(auth,async user=>{
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function addHistory(text,delta){await addDoc(collection(db,'couples',profile.coupleId,'history'),{text,delta,createdAt:serverTimestamp(),by:auth.currentUser.uid})}
 $('addPoints').onclick=async()=>{try{const n=Number($('amount').value);if(!Number.isInteger(n)||n<1||n>999)return toast('請輸入 1～999 的整數');const c=doc(db,'couples',profile.coupleId);await runTransaction(db,async t=>{const s=await t.get(c);t.set(c,{points:(s.exists()?s.data().points||0:0)+n},{merge:true})});await addHistory($('reason').value.trim()||'管理者發放點數',n);$('reason').value='';toast('點數已發放，雙方會同步更新 ♡')}catch(e){toast('操作失敗：'+e.message)}};
+$('revokePoints').onclick=async()=>{try{const n=Number($('revokeAmount').value);if(!Number.isInteger(n)||n<1||n>999)return toast('請輸入 1～999 的整數');const reason=$('revokeReason').value.trim()||'管理者撤銷點數';if(!confirm('確定撤銷 '+n+' 點嗎？此操作會同步更新會員點數。'))return;const c=doc(db,'couples',profile.coupleId);await runTransaction(db,async t=>{const s=await t.get(c);if(!s.exists())throw new Error('找不到集點空間');const current=s.data().points||0;if(current<n)throw new Error('目前只有 '+current+' 點，不能撤銷 '+n+' 點');t.update(c,{points:current-n})});await addHistory(reason,-n);$('revokeReason').value='';toast('已撤銷 '+n+' 點，雙方會同步更新 ♡')}catch(e){toast('撤銷失敗：'+e.message)}};
 $('addReward').onclick=async()=>{try{const name=$('rname').value.trim();if(!name)return toast('請先輸入獎勵名稱');await addDoc(collection(db,'couples',profile.coupleId,'rewards'),{name,emoji:$('remoji').value.trim()||'🎁',desc:$('rdesc').value.trim(),createdAt:serverTimestamp()});$('rname').value='';$('rdesc').value='';toast('新獎勵加入囉 ♡')}catch(e){toast('新增失敗：'+e.message)}};
 async function redeem(id,r){if(!r||!confirm(`確定花 30 點兌換「${r.name}」嗎？`))return;try{const c=doc(db,'couples',profile.coupleId);await runTransaction(db,async t=>{const s=await t.get(c);if(!s.exists()||(s.data().points||0)<30)throw new Error('點數不足');t.update(c,{points:s.data().points-30})});await addHistory('兌換：'+r.name,-30);toast('兌換成功！期待實現這份小願望 ♡')}catch(e){toast('兌換失敗：'+e.message)}}
 </script></body></html>
