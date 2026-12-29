@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function sameCouple(coupleId) {
+      return signedIn() && myProfile().coupleId == coupleId;
+    }
+    function isAdmin(coupleId) {
+      return sameCouple(coupleId) && myProfile().role == "admin";
+    }
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      // 使用 Firebase Console 手動建立/修改 users 文件；不允許用戶自行升級管理者。
+      allow write: if false;
+    }
+    match /couples/{coupleId} {
+      allow read: if sameCouple(coupleId);
+      allow create: if isAdmin(coupleId) && request.resource.data.points is int;
+      allow update: if isAdmin(coupleId)
+        || (sameCouple(coupleId)
+            && myProfile().role == "member"
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["points"])
+            && request.resource.data.points == resource.data.points - 30
+            && resource.data.points >= 30);
+      allow delete: if false;
+      match /rewards/{rewardId} {
+        allow read: if sameCouple(coupleId);
+        allow create, update, delete: if isAdmin(coupleId);
+      }
+      match /history/{historyId} {
+        allow read: if sameCouple(coupleId);
+        allow create: if sameCouple(coupleId)
+          && request.resource.data.delta is int
+          && request.resource.data.text is string
+          && request.resource.data.by == request.auth.uid
+          && ((isAdmin(coupleId) && request.resource.data.delta > 0)
+              || (myProfile().role == "member" && request.resource.data.delta == -30));
+        allow update, delete: if false;
+      }
+    }
+  }
+}

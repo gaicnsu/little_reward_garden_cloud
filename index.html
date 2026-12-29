@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我們的小小集點所 ♡</title>
+<style>
+:root{--bg:#fffaf0;--paper:#fffdf8;--ink:#6f5b49;--muted:#a18d79;--line:#eee3d4;--pink:#e8c1b4;--sage:#e7eadf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 5%,#f8e9dc,transparent 27%),radial-gradient(circle at 90% 20%,#e8eee0,transparent 25%),var(--bg);color:var(--ink);font-family:system-ui,"PingFang TC","Noto Sans TC",sans-serif}.wrap{max-width:850px;margin:auto;padding:22px 15px 55px}.hero{text-align:center;padding:25px 10px}.hero .flower{font-size:27px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--muted)}h1{font-size:clamp(26px,5vw,36px);margin:8px 0}.sub,.muted{color:var(--muted);font-size:13px}.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:19px;margin:14px 0;box-shadow:0 8px 24px #8b76500b}.score{text-align:center;background:linear-gradient(135deg,#fff5ed,#f5f0e5);padding:24px}.score strong{display:block;font-size:54px;color:#b98572}.barbg{height:12px;max-width:520px;margin:15px auto 8px;background:#eadfd2;border-radius:30px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#e8b8a9,#d8c7a6);transition:.4s}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.reward{border:1px solid var(--line);border-radius:17px;padding:14px;background:#fffefa}.reward h3{margin:7px 0}.reward p{font-size:13px;color:var(--muted);min-height:18px}.btn{border:0;border-radius:30px;padding:10px 15px;background:var(--pink);color:#604b3f;font-weight:700;cursor:pointer}.btn.alt{background:var(--sage)}.btn:disabled{opacity:.45;cursor:not-allowed}input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fffefa;font:inherit;color:var(--ink)}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.history{list-style:none;padding:0;margin:0}.history li{padding:10px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:10px;font-size:13px}.hidden{display:none!important}.auth{max-width:430px;margin:15px auto}.notice{background:#f8f3e9;padding:12px;border-radius:12px;font-size:13px;line-height:1.6}.tag{font-size:12px;color:#8b7865}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#6f5b49;color:white;padding:11px 17px;border-radius:25px;display:none}.toast.show{display:block}footer{text-align:center;color:#b2a18f;font-size:12px;padding:18px}@media(max-width:520px){.formgrid{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head><body><main class="wrap">
+<header class="hero"><div class="flower">🌼 🍮 🌿</div><div class="eyebrow">OUR LITTLE REWARD GARDEN</div><h1>我們的小小集點所</h1><div class="sub">一點一點，把期待存起來 ♡</div></header>
+<section id="auth" class="card auth">
+<h2>歡迎來到集點小花園</h2><p class="muted">登入你們的專屬帳號，點數就會在兩台手機同步。</p>
+<label>電子郵件</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com">
+<label>密碼</label><input id="password" type="password" autocomplete="current-password" placeholder="至少 6 個字元">
+<div class="row" style="margin-top:14px"><button class="btn" id="login">登入</button><button class="btn alt" id="signup">建立帳號</button></div>
+<p id="authMsg" class="muted"></p>
+</section>
+<section id="app" class="hidden">
+<div class="row"><span id="who" class="tag"></span><button class="btn alt" id="logout">登出</button></div>
+<section class="card score"><div class="muted">目前累積點數</div><strong><span id="points">0</span><small style="font-size:18px;color:#a18d79"> / 30 點</small></strong><div class="barbg"><div class="bar" id="bar"></div></div><div class="muted" id="progressText"></div></section>
+<section class="card"><div class="row"><h2>🎁 獎勵清單</h2><span class="muted">每份獎勵 30 點</span></div><div class="grid" id="rewards"></div></section>
+<section id="adminPanel" class="card hidden" style="background:#f8f5ed"><h2>🔑 管理者小角落</h2><p class="muted">只有管理者可以發放點數及新增獎勵。</p>
+<label>發放原因／備註</label><input id="reason" placeholder="例如：今天一起完成約定">
+<div class="formgrid"><div><label>發放點數</label><input id="amount" type="number" min="1" max="999" value="1"></div><div style="display:flex;align-items:end"><button id="addPoints" class="btn" style="width:100%">＋ 發放點數</button></div></div>
+<hr style="border:0;border-top:1px dashed #e6d9c9;margin:18px 0"><h3>新增獎勵</h3>
+<div class="formgrid"><div><label>獎勵名稱</label><input id="rname" maxlength="35" placeholder="例如：一起吃甜點"></div><div><label>圖示</label><input id="remoji" maxlength="4" value="🍰"></div></div>
+<label>描述（選填）</label><input id="rdesc" maxlength="80" placeholder="寫下一點小小期待"><button class="btn alt" id="addReward" style="margin-top:12px">＋ 新增獎勵</button>
+</section>
+<section class="card"><h2>📖 點數小日記</h2><ul class="history" id="history"></ul></section>
+</section><footer>Made with little wishes & lots of love ♡</footer></main><div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// 1. 到 Firebase Console 建立專案後，把專案設定中的 firebaseConfig 貼在下方。
+const firebaseConfig = {
+  apiKey: "請填入你的_API_KEY",
+  authDomain: "請填入你的專案.firebaseapp.com",
+  projectId: "請填入你的專案_ID",
+  appId: "請填入你的_APP_ID"
+};
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let profile=null, stopPoints=null, stopRewards=null, stopHistory=null;
+const COUPLE_ID="our-couple"; // 兩位使用者的 profile 都要使用相同 coupleId
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function msg(s){$('authMsg').textContent=s}
+function showApp(on){$('auth').classList.toggle('hidden',on);$('app').classList.toggle('hidden',!on)}
+$('signup').onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);msg('帳號建立成功！請依照設定說明，請管理者在 Firestore 建立會員資料。');}catch(e){msg(e.message)}};
+$('login').onclick=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);msg('登入成功');}catch(e){msg('登入失敗：'+e.message)}};
+$('logout').onclick=()=>signOut(auth);
+function cleanup(){[stopPoints,stopRewards,stopHistory].forEach(x=>x&&x());stopPoints=stopRewards=stopHistory=null}
+onAuthStateChanged(auth,async user=>{
+ cleanup();if(!user){profile=null;showApp(false);return}
+ try{const p=await getDoc(doc(db,'users',user.uid));if(!p.exists()){showApp(false);msg('帳號已建立，但尚未加入集點空間。請管理者依照 README 完成會員設定。');return}
+ profile=p.data();if(!profile.coupleId||!profile.role)throw new Error('會員設定不完整');
+ showApp(true);$('who').textContent=(profile.role==='admin'?'👑 管理者':'🌷 集點會員')+'｜'+(user.email||'');
+ $('adminPanel').classList.toggle('hidden',profile.role!=='admin');
+ const couple=doc(db,'couples',profile.coupleId);
+ stopPoints=onSnapshot(couple,s=>{const pts=s.exists()?(s.data().points||0):0;$('points').textContent=pts;$('bar').style.width=Math.min(100,pts/30*100)+'%';$('progressText').textContent=pts>=30?'達成兌換門檻！挑一份喜歡的獎勵吧 ♡':`再累積 ${30-pts} 點，就能兌換獎勵！`});
+ stopRewards=onSnapshot(query(collection(db,'couples',profile.coupleId,'rewards'),orderBy('createdAt','asc')),s=>{const arr=s.docs.map(d=>({id:d.id,...d.data()}));$('rewards').innerHTML=arr.length?arr.map(r=>`<article class="reward"><div style="font-size:26px">${safe(r.emoji||'🎁')}</div><h3>${safe(r.name)}</h3><p>${safe(r.desc||'一份專屬的小期待')}</p><button class="btn" ${Number($('points').textContent)<30?'disabled':''} data-redeem="${r.id}">兌換（30 點）</button></article>`).join(''):'<p class="muted">還沒有獎勵，等管理者新增吧 ♡</p>';document.querySelectorAll('[data-redeem]').forEach(b=>b.onclick=()=>redeem(b.dataset.redeem,arr.find(x=>x.id===b.dataset.redeem)))});
+ stopHistory=onSnapshot(query(collection(db,'couples',profile.coupleId,'history'),orderBy('createdAt','desc')),s=>{$('history').innerHTML=s.empty?'<li class="muted">還沒有紀錄，第一點就從今天開始吧 🌱</li>':s.docs.map(d=>{let h=d.data();return `<li><span><b>${safe(h.text)}</b><br><span class="muted">${h.createdAt?.toDate?h.createdAt.toDate().toLocaleString('zh-TW'):'剛剛'}</span></span><b style="color:${h.delta>=0?'#76916c':'#b77e70'}">${h.delta>0?'+':''}${h.delta} 點</b></li>`}).join('')});
+ }catch(e){showApp(false);msg('讀取會員資料失敗：'+e.message)}
+});
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function addHistory(text,delta){await addDoc(collection(db,'couples',profile.coupleId,'history'),{text,delta,createdAt:serverTimestamp(),by:auth.currentUser.uid})}
+$('addPoints').onclick=async()=>{try{const n=Number($('amount').value);if(!Number.isInteger(n)||n<1||n>999)return toast('請輸入 1～999 的整數');const c=doc(db,'couples',profile.coupleId);await runTransaction(db,async t=>{const s=await t.get(c);t.set(c,{points:(s.exists()?s.data().points||0:0)+n},{merge:true})});await addHistory($('reason').value.trim()||'管理者發放點數',n);$('reason').value='';toast('點數已發放，雙方會同步更新 ♡')}catch(e){toast('操作失敗：'+e.message)}};
+$('addReward').onclick=async()=>{try{const name=$('rname').value.trim();if(!name)return toast('請先輸入獎勵名稱');await addDoc(collection(db,'couples',profile.coupleId,'rewards'),{name,emoji:$('remoji').value.trim()||'🎁',desc:$('rdesc').value.trim(),createdAt:serverTimestamp()});$('rname').value='';$('rdesc').value='';toast('新獎勵加入囉 ♡')}catch(e){toast('新增失敗：'+e.message)}};
+async function redeem(id,r){if(!r||!confirm(`確定花 30 點兌換「${r.name}」嗎？`))return;try{const c=doc(db,'couples',profile.coupleId);await runTransaction(db,async t=>{const s=await t.get(c);if(!s.exists()||(s.data().points||0)<30)throw new Error('點數不足');t.update(c,{points:s.data().points-30})});await addHistory('兌換：'+r.name,-30);toast('兌換成功！期待實現這份小願望 ♡')}catch(e){toast('兌換失敗：'+e.message)}}
+</script></body></html>
