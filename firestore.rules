@@ -36,7 +36,7 @@ service cloud.firestore {
           && request.resource.data.delta is int
           && request.resource.data.text is string
           && request.resource.data.by == request.auth.uid
-          && ((isAdmin(coupleId) && request.resource.data.delta > 0)
+          && ((isAdmin(coupleId) && request.resource.data.delta != 0)
               || (myProfile().role == "member" && request.resource.data.delta == -30));
         allow update, delete: if false;
       }
